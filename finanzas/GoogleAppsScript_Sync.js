@@ -711,7 +711,7 @@ function activarAmbosCorreos9AMy9PM() {
     .create();
 
   // Enviar ambos correos de prueba ahora para verificar tus eventos de hoy y mañana en Google Calendar
-  sendDailyMorningJaguarEmail();
+  sendDailyMorningJaguarEmail(true);
   sendDailyNightTomorrowEmail();
   Logger.log("✅ Correos 09:00 AM y 09:00 PM activados con Google Calendar en vivo.");
 }
@@ -733,7 +733,7 @@ function activarCorreo9AM() {
     .inTimezone("Europe/Berlin")
     .create();
 
-  sendDailyMorningJaguarEmail();
+  sendDailyMorningJaguarEmail(true);
   Logger.log("✅ Solo Correo Matutino 09:00 AM (Europe/Berlin) activo. Correo nocturno desactivado.");
 }
 
@@ -741,10 +741,16 @@ function soloCorreo9AM() {
   activarCorreo9AM();
 }
 
-function sendDailyMorningJaguarEmail() {
+function sendDailyMorningJaguarEmail(arg) {
   const recipient = Session.getActiveUser().getEmail() || "danisantander.urrutia@gmail.com";
   const tz = "Europe/Berlin";
   const now = new Date();
+  const isManualRun = arg === true;
+  const berlinHour = parseInt(Utilities.formatDate(now, tz, "H"), 10);
+  if (!isManualRun && (berlinHour < 7 || berlinHour > 12)) {
+    Logger.log("⛔ Trigger matutino disparado fuera de horario (Europe/Berlin H=" + berlinHour + "). Ignorado para evitar envíos de madrugada.");
+    return;
+  }
   const daysIso = ["", "LUNES", "MARTES", "MIÉRCOLES", "JUEVES", "VIERNES", "SÁBADO", "DOMINGO"];
   const dayName = daysIso[parseInt(Utilities.formatDate(now, tz, "u"), 10)];
   const dateStr = Utilities.formatDate(now, tz, "dd/MM/yyyy");
@@ -1023,205 +1029,4 @@ function sendDailyMorningJaguarEmail() {
   });
 }
 
-
-// ==============================================================================
-// 7. MOTOR NOCTURNO AUTOMÁTICO DE WHATSAPP 21:00 (GREEN-API)
-// ==============================================================================
-// INSTRUCCIÓN DE ACTIVACIÓN EN 1 CLIC:
-// 1. En Google Apps Script (script.google.com), selecciona la función `activarReporteNocturnoWhatsApp9PM`.
-// 2. Haz clic en "Ejecutar" (Run).
-// ¡Eso creará automáticamente el reloj diario a las 21:00 (Europe/Berlin) y te enviará uno de prueba a tu WhatsApp!
-
-const GREEN_API_CONFIG = {
-  idInstance: "710722811758",
-  apiTokenInstance: "18d1ccd9e09e486daa60f195ea879bdfe5c63bff2fa046d08d",
-  chatId: "4917676497440@c.us"
-};
-
-function activarReporteNocturnoWhatsApp9PM() {
-  const triggers = ScriptApp.getProjectTriggers();
-  triggers.forEach(t => {
-    if (t.getHandlerFunction() === "sendDailyNightTomorrowWhatsApp") {
-      ScriptApp.deleteTrigger(t);
-    }
-  });
-
-  // Disparo automático diario a las 21:00 hora de Alemania (Europe/Berlin)
-  ScriptApp.newTrigger("sendDailyNightTomorrowWhatsApp")
-    .timeBased()
-    .everyDays(1)
-    .atHour(21)
-    .nearMinute(0)
-    .inTimezone("Europe/Berlin")
-    .create();
-
-  // Enviar mensaje de prueba inmediato a WhatsApp
-  sendDailyNightTomorrowWhatsApp();
-  Logger.log("✅ Reporte Nocturno de WhatsApp 21:00 (Green-API) activado con éxito.");
-}
-
-function sendDailyNightTomorrowWhatsApp() {
-  const tz = "Europe/Berlin";
-  const now = new Date();
-  const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
-  const daysIso = ["", "LUNES", "MARTES", "MIÉRCOLES", "JUEVES", "VIERNES", "SÁBADO", "DOMINGO"];
-  const tomorrowName = daysIso[parseInt(Utilities.formatDate(tomorrow, tz, "u"), 10)];
-  const tomorrowDateStr = Utilities.formatDate(tomorrow, tz, "dd/MM/yyyy");
-  const appUrl = "https://danisantanderurrutia-coder.github.io/caballero-jaguar/";
-
-  const schedules = {
-    "LUNES": [
-      { time: "09:00 - 09:30", title: "🥊 Activación Física: 100 Abs, 100 Sentadillas, 100 Flexiones o Running", badge: "Deporte" },
-      { time: "09:30 - 12:45", title: "👑 Bloque Foco Dual: Empleo Profesión + Trabajos Locales Hannover", badge: "Vida" },
-      { time: "13:00 - 13:20", title: "🇩🇪 Alemán al Mediodía: 15 min Vocabulario Activo & Habla", badge: "Mente" },
-      { time: "14:30 - 17:30", title: "🧭 Proyectos: Paper Lauwersmeer (Modelación & Redacción)", badge: "Exploración" }
-    ],
-    "MARTES": [
-      { time: "09:00 - 09:30", title: "🏃 Activación Física: Cardio, Muay Thai Shadowboxing o Fuerza", badge: "Deporte" },
-      { time: "09:30 - 12:45", title: "👑 Bloque Foco Dual: Postulaciones Profesionales (Alemania/Euskadi) + Hannover", badge: "Vida" },
-      { time: "13:00 - 13:20", title: "🇩🇪 Alemán B1: Escucha Activa & Frase en el Diario", badge: "Mente" },
-      { time: "19:30 - 21:00", title: "💖 Presencia en Pareja: Escucha Consciente, Cariño & Cero Pantallas", badge: "Amor" }
-    ],
-    "MIÉRCOLES": [
-      { time: "09:00 - 09:30", title: "🧘‍♂️ Movilidad Somática, Respiración 4x4 & Calistenia Base", badge: "Salud" },
-      { time: "09:30 - 12:45", title: "👑 Bloque Foco: Avance Profesional, CV/Entrevistas & Gestión Vital", badge: "Vida" },
-      { time: "13:00 - 13:20", title: "🇩🇪 Alemán al Mediodía + 🎺 20 min Trompeta / Música", badge: "Exploración" },
-      { time: "14:30 - 17:30", title: "🌱 Chile Agrotech (AgriTwin) & ReWild Bosque Nativo", badge: "Naturaleza" }
-    ],
-    "JUEVES": [
-      { time: "09:00 - 09:30", title: "🏋️‍♂️ Fuerza & Potencia: Circuito de Caballería (100x3)", badge: "Deporte" },
-      { time: "09:30 - 12:45", title: "👑 Bloque Foco: Empleo Hannover / Bilbao & Trámites Estratégicos", badge: "Vida" },
-      { time: "14:30 - 17:30", title: "🧭 Proyectos: Maule Red / Museo de la Memoria / Ciencia & Territorio", badge: "Exploración" },
-      { time: "20:00 - 21:30", title: "💆 Aftercare, Masajes en Pareja & Descompresión Somática", badge: "Amor" }
-    ],
-    "VIERNES": [
-      { time: "09:00 - 09:30", title: "🥊 Sparring / Cardio Matutino & Ducha Fría", badge: "Deporte" },
-      { time: "09:30 - 12:45", title: "👑 Cierre de Semana Laboral: Seguimiento de Postulaciones & Objetivos", badge: "Vida" },
-      { time: "16:00 - 18:00", title: "🌲 Caminata en Bosque / Naturaleza Viva & Desconexión Digital", badge: "Naturaleza" },
-      { time: "20:00 - 23:00", title: "🍷 Cita de Viernes con Mi Novia: Goce, Conversación & Conexión", badge: "Amor" }
-    ],
-    "SÁBADO": [
-      { time: "09:30 - 11:00", title: "🧗‍♂️ Deporte Outdoor, Escalada, Ciclismo o Entrenamiento Libre", badge: "Deporte" },
-      { time: "11:30 - 13:30", title: "🎨 Exploración Creativa: Pintura al Óleo, Fotografía o Cómic Piratas", badge: "Exploración" },
-      { time: "16:00 - 18:30", title: "🌲 Conexión Tierra / Paseo Exterior & Recarga Solar", badge: "Naturaleza" },
-      { time: "20:30 - 22:30", title: "🕯️ Presencia Íntima, Tantra & Disfrute Consciente", badge: "Amor" }
-    ],
-    "DOMINGO": [
-      { time: "10:00 - 10:45", title: "🪙 Auditoría Dominical: Cuentas Sparkasse (€), Banco Chile ($) & Cero Gastos Tontos", badge: "Soberanía" },
-      { time: "11:00 - 12:30", title: "🕯️ Rito Ancestral, Meditación & Planificación de la Nueva Semana", badge: "Espíritu" },
-      { time: "13:00 - 14:30", title: "👨‍🍳 Cocina con Afecto & Meal Prep Nutritivo", badge: "Salud" },
-      { time: "18:00 - 20:00", title: "📖 Lectura Estoica, Diario Hypomnémata & Sueño Reparador Temprano", badge: "Mente" }
-    ]
-  };
-
-  const nightReflections = [
-    { q: "Antes de dormir, revisa tu día con serenidad: ¿qué hiciste bien, qué puedes mejorar mañana y qué carga puedes soltar ahora?", a: "Séneca • De la Ira III, 36" },
-    { q: "Prepara esta noche el terreno de mañana: ropa lista, mente limpia y descanso reparador para despertar como comandante.", a: "Marco Aurelio • Meditaciones" },
-    { q: "Quien ordena su mañana desde la noche anterior despierta libre de fricción y con soberanía sobre su tiempo.", a: "Códice Caballero Jaguar" },
-    { q: "La disciplina de la noche es el cimiento de la victoria matutina. Cuida tu sueño como el templo de tu fuerza.", a: "Epicteto • Manual de Vida" }
-  ];
-
-  // Leer estado real sincronizado desde la app web (o defaults)
-  const realState = getStoredCaballeroState();
-  const noPornDays = Number(realState.noPornDays) || 0;
-
-  // 1) PROTOCOLO DINÁMICO DE BANDERAS SEMANALES
-  const auraDefs = [
-    { key: "vida", label: "👑 Vida" },
-    { key: "exploracion", label: "🧭 Exploración" },
-    { key: "amor", label: "💖 Amor" },
-    { key: "mente", label: "🧠 Mente" },
-    { key: "salud", label: "🌿 Salud" },
-    { key: "deporte", label: "🥊 Deporte" },
-    { key: "soberania", label: "🪙 Soberanía" },
-    { key: "naturaleza", label: "🌲 Naturaleza" },
-    { key: "espiritualidad", label: "🕯️ Espíritu" }
-  ];
-
-  const activeFlags = [];
-  auraDefs.forEach(a => {
-    const xpVal = Number(realState.weeklyAuraXP[a.key]) || 0;
-    if (xpVal > 0) activeFlags.push(`${a.label} (${xpVal} XP)`);
-  });
-  const activeCount = activeFlags.length;
-
-  let flagsLine = "";
-  if (activeCount === 0) {
-    flagsLine = "🚩 *Banderas:* 0/9 encendidas ⚪\n_Campamento frío. Mañana sal del cero con 1 frente._";
-  } else if (activeCount <= 3) {
-    flagsLine = `🚩 *Banderas:* ${activeCount}/9 (${activeFlags.join(" · ")}) ⚠️\n_Flancos en sombra. ¿Dónde está el freno?_`;
-  } else {
-    flagsLine = `🚩 *Banderas:* ${activeCount}/9 (${activeFlags.join(" · ")}) 🔥\n_¡Gran tracción! Mantén el ritmo._`;
-  }
-
-  // 2) ESTADO DEL DESAFÍO 21 DÍAS (NO FAP / TEMPLANZA)
-  let retoLine = "";
-  if (noPornDays <= 0) {
-    retoLine = "🔥 *Reto 21d:* 0/21 (Pausa) ⚠️\n_¿Olvidaste marcar o es Día 1?_";
-  } else {
-    const filled = Math.min(21, noPornDays);
-    const bar = "▓".repeat(filled) + "░".repeat(21 - filled);
-    retoLine = `🔥 *Reto 21d:* ${bar} ${filled}/21d\n_Templanza y energía vital al mando._`;
-  }
-
-  // 3) PLANES PARA MAÑANA (HORARIOS TÁCTICOS COMPACTOS)
-  const tomorrowBlocks = schedules[tomorrowName] || schedules["LUNES"];
-  const blocksLines = tomorrowBlocks.map((b) => `• ${b.time.split(" - ")[0]} [${b.badge}] ${b.title.split(":")[1] || b.title}`).join("\n");
-
-  // 4) AGENDA REAL GOOGLE CALENDAR
-  let calLine = "📅 _Calendar: Sin reuniones externas_";
-  try {
-    const cal = CalendarApp.getDefaultCalendar();
-    const events = cal.getEventsForDay(tomorrow);
-    if (events && events.length > 0) {
-      const evTitles = events.map(ev => {
-        const startStr = ev.isAllDayEvent() ? "Todo el día" : Utilities.formatDate(ev.getStartTime(), tz, "HH:mm");
-        return `${startStr} ${ev.getTitle()}`;
-      });
-      calLine = `📅 _Calendar: ${evTitles.join("; ")}_`;
-    }
-  } catch (e) {}
-
-  // 5) REFLEXIÓN NOCTURNA ESTOICA
-  const quotes = [
-    "La disciplina de la noche es la victoria del alba.",
-    "Prepara el terreno hoy; despierta como comandante mañana.",
-    "No negocies con la inercia: cumple tu siguiente deber con calma.",
-    "Mente limpia, ropa lista y descanso reparador."
-  ];
-  const quote = quotes[now.getDate() % quotes.length];
-
-  // Ensamblar mensaje final ultra-compacto
-  const messageText = `🌙 *JAGUAR • 21:00* | Víspera de *${tomorrowName}*
-
-${flagsLine}
-
-${retoLine}
-
-⚔️ *Plan de Mañana:*
-${blocksLines}
-${calLine}
-
-🏛️ _"${quote}"_
-
-📲 ${appUrl}`;
-
-  // Envío a WhatsApp vía Green-API
-  const url = `https://api.green-api.com/waInstance${GREEN_API_CONFIG.idInstance}/sendMessage/${GREEN_API_CONFIG.apiTokenInstance}`;
-  const payload = {
-    chatId: GREEN_API_CONFIG.chatId,
-    message: messageText
-  };
-
-  const options = {
-    method: "post",
-    contentType: "application/json",
-    payload: JSON.stringify(payload),
-    muteHttpExceptions: true
-  };
-
-  const response = UrlFetchApp.fetch(url, options);
-  Logger.log("Green-API WhatsApp response: " + response.getContentText());
-  return response;
-}
 
