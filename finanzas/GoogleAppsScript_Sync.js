@@ -512,13 +512,19 @@ function activarReporteNocturnoWhatsApp9PM() {
     .create();
 
   // Enviar mensaje de prueba inmediato a WhatsApp
-  sendDailyNightTomorrowWhatsApp();
+  sendDailyNightTomorrowWhatsApp(true);
   Logger.log("✅ Reporte Nocturno de WhatsApp 21:00 (Green-API) activado con éxito.");
 }
 
-function sendDailyNightTomorrowWhatsApp() {
+function sendDailyNightTomorrowWhatsApp(arg) {
   const tz = "Europe/Berlin";
   const now = new Date();
+  const isManualRun = arg === true;
+  const berlinHour = parseInt(Utilities.formatDate(now, tz, "H"), 10);
+  if (!isManualRun && (berlinHour < 20 || berlinHour > 22)) {
+    Logger.log("⛔ Trigger WhatsApp disparado fuera de horario (Europe/Berlin H=" + berlinHour + "). Ignorado.");
+    return;
+  }
   const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
   const daysIso = ["", "LUNES", "MARTES", "MIÉRCOLES", "JUEVES", "VIERNES", "SÁBADO", "DOMINGO"];
   const tomorrowName = daysIso[parseInt(Utilities.formatDate(tomorrow, tz, "u"), 10)];

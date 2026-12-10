@@ -2,8 +2,8 @@ name: "🌙 WhatsApp Nocturno 21:00 • Caballero Jaguar"
 
 on:
   schedule:
-    # 20:00 UTC = 21:00 CET (Hora de Alemania en Invierno)
-    - cron: '0 20 * * *'
+    # 20:10 UTC = 21:10 CET (minuto :10 evita la saturación de colas de GitHub en :00)
+    - cron: '10 20 * * *'
   workflow_dispatch: # Permite probarlo manualmente con 1 clic desde GitHub
 
 jobs:

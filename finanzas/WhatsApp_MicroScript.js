@@ -20,11 +20,18 @@ function activarWhatsApp21PM() {
     .nearMinute(0)
     .inTimezone("Europe/Berlin")
     .create();
-  enviarWhatsApp21PM(); // Envía uno de prueba inmediato a tu WhatsApp
+  enviarWhatsApp21PM(true); // Envía uno de prueba inmediato a tu WhatsApp
 }
 
-function enviarWhatsApp21PM() {
-  const tomorrow = new Date(Date.now() + 86400000);
+function enviarWhatsApp21PM(arg) {
+  const now = new Date();
+  const isManualRun = arg === true;
+  const berlinHour = parseInt(Utilities.formatDate(now, "Europe/Berlin", "H"), 10);
+  if (!isManualRun && (berlinHour < 20 || berlinHour > 22)) {
+    Logger.log("⛔ Trigger WhatsApp disparado fuera de horario (Europe/Berlin H=" + berlinHour + "). Ignorado.");
+    return;
+  }
+  const tomorrow = new Date(now.getTime() + 86400000);
   const days = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
   const tomorrowName = days[tomorrow.getDay()];
   
