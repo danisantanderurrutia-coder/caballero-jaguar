@@ -852,8 +852,18 @@ const imperivmEngine = {
 
       </div>
 
-      <!-- MODAL RÁPIDO: AGREGAR TAREA (SEMANAL O DIARIA) -->
-      <div id="imperivm-add-task-modal" class="imperivm-focus-overlay">
+    `;
+
+    this.ensureDrawerInDOM();
+  },
+
+  ensureGlobalOverlaysInDOM() {
+    if (!document.getElementById("imperivm-add-task-modal")) {
+      const addModalEl = document.createElement("div");
+      addModalEl.id = "imperivm-add-task-modal";
+      addModalEl.className = "imperivm-focus-overlay";
+      addModalEl.setAttribute("onclick", "if(event.target === this) imperivmEngine.closeAddTaskModal();");
+      addModalEl.innerHTML = `
         <div class="imperivm-focus-modal" style="max-width: 480px; text-align: left; background: #0E121D; border: 1.5px solid var(--imperivm-border-gold); padding: 24px; border-radius: 12px; box-shadow: 0 12px 36px rgba(0,0,0,0.85);">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
             <h3 style="font-family: var(--imperivm-font-title); color: #FFF; margin: 0; font-size: 1.15rem;" id="add-task-modal-title">➕ Nueva Tarea</h3>
@@ -941,21 +951,27 @@ const imperivmEngine = {
             <button class="btn-imperivm-primary" onclick="imperivmEngine.saveQuickTask();">Guardar Tarea</button>
           </div>
         </div>
-      </div>
+      `;
+      document.body.appendChild(addModalEl);
+    }
 
-
-      <!-- OVERLAY DE MODO FLOW / PANTALLA DE CINE -->
-      <div id="imperivm-focus-overlay" class="imperivm-focus-overlay">
+    if (!document.getElementById("imperivm-focus-overlay")) {
+      const focusOverlayEl = document.createElement("div");
+      focusOverlayEl.id = "imperivm-focus-overlay";
+      focusOverlayEl.className = "imperivm-focus-overlay";
+      focusOverlayEl.setAttribute("onclick", "if(event.target === this) imperivmEngine.closeFocusMode();");
+      focusOverlayEl.innerHTML = `
         <div class="imperivm-focus-modal">
-          <span class="imperivm-focus-label">🏛️ IMPERIVM • MODO FLOW & CONCENTRACIÓN MONOLÍTICA</span>
+          <button class="btn-close-modal imperivm-focus-close-x" onclick="imperivmEngine.closeFocusMode();" title="Cerrar Modo Enfoque">✕</button>
+          <span class="imperivm-focus-label">🏛️ IMPERIVM • MODO ENFOQUE &amp; DEEP WORK</span>
           <div class="imperivm-focus-timer" id="imperivm-focus-clock">50:00</div>
-          <h2 class="imperivm-focus-task-title" id="imperivm-focus-task">Deep Work & Foco de Campaña</h2>
+          <h2 class="imperivm-focus-task-title" id="imperivm-focus-task">Deep Work &amp; Foco de Campaña</h2>
           <p class="imperivm-focus-quote" id="imperivm-focus-quote">"El alma se tiñe del color de sus pensamientos." — Marco Aurelio</p>
 
           <div class="imperivm-focus-presets">
-            <button class="btn-focus-preset" onclick="imperivmEngine.setFocusPreset(25);">25 MIN (Pomodoro)</button>
-            <button class="btn-focus-preset active" onclick="imperivmEngine.setFocusPreset(50);">50 MIN (Deep Work)</button>
-            <button class="btn-focus-preset" onclick="imperivmEngine.setFocusPreset(90);">90 MIN (Ciclo Ultratiano)</button>
+            <button class="btn-focus-preset" onclick="imperivmEngine.setFocusPreset(25, this);">25 MIN (Pomodoro)</button>
+            <button class="btn-focus-preset active" onclick="imperivmEngine.setFocusPreset(50, this);">50 MIN (Deep Work)</button>
+            <button class="btn-focus-preset" onclick="imperivmEngine.setFocusPreset(90, this);">90 MIN (Ciclo Ultratiano)</button>
           </div>
 
           <div class="imperivm-focus-controls">
@@ -968,14 +984,11 @@ const imperivmEngine = {
             <button class="btn-imperivm-secondary" onclick="imperivmEngine.closeFocusMode();">
               <span>✕ SALIR</span>
             </button>
+          </div>
         </div>
-      </div>
-    `;
-
-    this.ensureDrawerInDOM();
-  },
-
-  ensureDrawerInDOM() {
+      `;
+      document.body.appendChild(focusOverlayEl);
+    }
   },
 
   // ==========================================================================
@@ -4385,6 +4398,10 @@ const imperivmEngine = {
       `;
       document.body.appendChild(drawer);
     }
+
+    if (typeof this.ensureGlobalOverlaysInDOM === "function") {
+      this.ensureGlobalOverlaysInDOM();
+    }
   },
 
   lockBackgroundScroll() {
@@ -4445,6 +4462,7 @@ const imperivmEngine = {
 
   // --- GESTIÓN DE TAREAS RÁPIDAS ---
   openAddTaskModal(scope = "daily", targetDay = null) {
+    this.ensureDrawerInDOM();
     const modal = document.getElementById("imperivm-add-task-modal");
     const titleEl = document.getElementById("add-task-modal-title");
     const scopeSelect = document.getElementById("quick-task-scope-select");
@@ -4461,6 +4479,9 @@ const imperivmEngine = {
     };
 
     if (modal) {
+      if (modal.parentElement !== document.body) {
+        document.body.appendChild(modal);
+      }
       const activeScope = targetDay || scope;
       if (titleEl) {
         if (daysMap[activeScope]) {
@@ -4474,12 +4495,14 @@ const imperivmEngine = {
       }
       if (input) { input.value = ""; setTimeout(() => input.focus(), 100); }
       modal.classList.add("active");
+      if (typeof this.lockBackgroundScroll === "function") this.lockBackgroundScroll();
     }
   },
 
   closeAddTaskModal() {
     const modal = document.getElementById("imperivm-add-task-modal");
     if (modal) modal.classList.remove("active");
+    if (typeof this.unlockBackgroundScroll === "function") this.unlockBackgroundScroll();
   },
 
   saveQuickTask() {
@@ -4583,10 +4606,15 @@ const imperivmEngine = {
 
   // --- MODO FOCUS MONOLÍTICO ---
   startFocusMode() {
+    this.ensureDrawerInDOM();
     const overlay = document.getElementById("imperivm-focus-overlay");
     if (!overlay) return;
+    if (overlay.parentElement !== document.body) {
+      document.body.appendChild(overlay);
+    }
 
     overlay.classList.add("active");
+    if (typeof this.lockBackgroundScroll === "function") this.lockBackgroundScroll();
     imperivmState.focusTimeRemaining = imperivmState.activeFocusDuration;
     this.updateFocusClockDisplay();
 
@@ -4602,9 +4630,10 @@ const imperivmEngine = {
     this.pauseFocusTimer();
     const overlay = document.getElementById("imperivm-focus-overlay");
     if (overlay) overlay.classList.remove("active");
+    if (typeof this.unlockBackgroundScroll === "function") this.unlockBackgroundScroll();
   },
 
-  setFocusPreset(minutes) {
+  setFocusPreset(minutes, btnEl) {
     this.pauseFocusTimer();
     imperivmState.activeFocusDuration = minutes * 60;
     imperivmState.focusTimeRemaining = minutes * 60;
@@ -4612,7 +4641,8 @@ const imperivmEngine = {
 
     const presets = document.querySelectorAll(".btn-focus-preset");
     presets.forEach(p => p.classList.remove("active"));
-    if (event && event.target) event.target.classList.add("active");
+    const targetBtn = btnEl || (typeof event !== "undefined" && event ? event.target : null);
+    if (targetBtn && targetBtn.classList) targetBtn.classList.add("active");
 
     this.startFocusTimer();
   },
@@ -4623,6 +4653,11 @@ const imperivmEngine = {
     
     const btn = document.getElementById("btn-focus-toggle");
     if (btn) btn.innerHTML = `<span>⏸ PAUSAR ENFOQUE</span>`;
+
+    const hdrBtn = document.getElementById("header-foco-btn");
+    if (hdrBtn) hdrBtn.classList.add("focus-active");
+    const hdrBadge = document.getElementById("header-pomo-badge");
+    if (hdrBadge) hdrBadge.style.display = "inline-block";
 
     imperivmState.focusTimerInterval = setInterval(() => {
       if (imperivmState.focusTimeRemaining > 0) {
@@ -4639,6 +4674,8 @@ const imperivmEngine = {
     imperivmState.isFocusRunning = false;
     const btn = document.getElementById("btn-focus-toggle");
     if (btn) btn.innerHTML = `<span>▶ REANUDAR</span>`;
+    const hdrBtn = document.getElementById("header-foco-btn");
+    if (hdrBtn) hdrBtn.classList.remove("focus-active");
   },
 
   toggleFocusTimer() {
@@ -4650,11 +4687,13 @@ const imperivmEngine = {
   },
 
   updateFocusClockDisplay() {
-    const clock = document.getElementById("imperivm-focus-clock");
-    if (!clock) return;
     const mins = Math.floor(imperivmState.focusTimeRemaining / 60);
     const secs = imperivmState.focusTimeRemaining % 60;
-    clock.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    const clock = document.getElementById("imperivm-focus-clock");
+    if (clock) clock.textContent = formatted;
+    const hdrBadge = document.getElementById("header-pomo-badge");
+    if (hdrBadge) hdrBadge.textContent = formatted;
   },
 
   completeFocusEarly() {

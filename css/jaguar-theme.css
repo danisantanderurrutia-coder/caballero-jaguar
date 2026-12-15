@@ -378,8 +378,8 @@ h1, h2, h3, h4, .font-cinzel {
 .tab-content.active { display: block !important; }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 /* Cards & Containers con Glassmorphism Esmerilado Translúcido */

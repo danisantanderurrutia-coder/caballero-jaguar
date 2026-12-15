@@ -1463,83 +1463,126 @@ function openCelestialHoroscopesModal() {
   const content = document.getElementById("celestial-horoscopes-content");
   if (!modal || !content) return;
 
+  const cosmicCards = [
+    {
+      icon: "♈",
+      title: "Horóscopo Griego",
+      sign: "Sol en Aries • Casa X",
+      badge: "23 Mar 1996",
+      badgeBg: "rgba(229, 169, 60, 0.16)",
+      badgeColor: "#F6D37A",
+      accent: "#E5A93C",
+      regent: "Regente Marte (Fuego Cardinal)",
+      body: "Impulso de conquista, audacia implacable y coraje ante la incertidumbre. La energía solar favorece la ejecución directa de la Tesis, el corte de deliberaciones improductivas y la consolidación de tu soberanía material.",
+      clave: "Acción decisiva sin dispersión"
+    },
+    {
+      icon: "🌞",
+      title: "Tzolkin Maya",
+      sign: "Chicchan / Tijax",
+      badge: "Serpiente de Luz",
+      badgeBg: "rgba(16, 185, 129, 0.16)",
+      badgeColor: "#6EE7B7",
+      accent: "#10B981",
+      regent: "Nawal de Sabiduría & Cuchillo de Obsidiana",
+      body: "Conexión con la fuerza vital telúrica (Kundalini mesoamericano). Discernimiento quirúrgico para separar lo sagrado de lo trivial, disolver la dispersión y consagrar el templo corporal a la Tierra.",
+      clave: "Presencia corporal & discernimiento"
+    },
+    {
+      icon: "🐉",
+      title: "Horóscopo Chino",
+      sign: "Rata de Fuego • 1996",
+      badge: "Elemento Fuego",
+      badgeBg: "rgba(244, 63, 94, 0.16)",
+      badgeColor: "#FDA4AF",
+      accent: "#F43F5E",
+      regent: "Astucia, Alquimia & Liderazgo Racional",
+      body: "Agudeza mental suprema para detectar oportunidades financieras, versatilidad estratégica y magnetismo. Potencia la capacidad de concretar la tesis, las finanzas y la consolidación territorial en Hannover y Bilbao.",
+      clave: "Estrategia financiera & ejecución"
+    },
+    {
+      icon: "✨",
+      title: "Jyotish Védico",
+      sign: "Mesha Rashi • Mangala",
+      badge: "Kshatriya / Guerrero",
+      badgeBg: "rgba(56, 189, 248, 0.16)",
+      badgeColor: "#7DD3FC",
+      accent: "#38BDF8",
+      regent: "Dharma del Guerrero Noble",
+      body: "Purificación mediante Tapas (austeridad voluntaria, templanza y Muay Thai). Alineación de la energía vital hacia la soberanía de la voluntad, disolviendo la gratificación barata y cultivando la mirada serena.",
+      clave: "Tapas, templanza & disciplina"
+    }
+  ];
+
   content.innerHTML = `
-    <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #9B2335; padding-bottom: 12px; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1.5px solid rgba(197,154,40,0.35); padding-bottom: 14px; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
       <div>
-        <div style="display: flex; align-items: center; gap: 8px;">
-          <span class="badge-tag badge-gold">🌌 COSMOGRAFÍA CELESTIAL</span>
-          <span class="badge-tag badge-cyan">4 Horóscopos & Tránsitos Astrales</span>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;">
+          <span class="badge-tag badge-gold" style="font-size: 0.68rem;">🌌 COSMOGRAFÍA CELESTIAL</span>
+          <span class="badge-tag badge-cyan" style="font-size: 0.68rem;">4 Cosmovisiones &amp; Tránsitos</span>
         </div>
-        <h2 style="font-family: 'Cinzel', serif; font-size: 1.55rem; color: #0E0E13; margin: 4px 0 0 0;">
-          Cosmovisiones & Lectura de Cosmogonías
+        <h2 style="font-family: 'Cinzel', serif; font-size: 1.5rem; color: #FFFFFF; margin: 0; font-weight: 900; letter-spacing: 0.03em;">
+          Cosmovisiones &amp; Lectura de Cosmogonías
         </h2>
+        <p style="font-size: 0.8rem; color: #94A3B8; margin: 4px 0 0 0;">
+          Síntesis astral natal (23 Mar 1996 • Parral) integrada al Códice del Caballero Jaguar
+        </p>
       </div>
-      <button onclick="closeCelestialHoroscopesModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: rgba(255,255,255,0.4);">✕</button>
+      <button class="btn-close-modal" onclick="closeCelestialHoroscopesModal()" title="Cerrar">✕</button>
     </div>
 
     <!-- BANNER COMPUESTO 4 COLUMNAS (GRIEGO, MAYA, CHINO, VÉDICO) -->
-    <div style="position: relative; border-radius: var(--radius-sm); overflow: hidden; border: 2px solid #9B2335; margin-bottom: 18px; box-shadow: 0 4px 14px rgba(0,0,0,0.15);">
-      <img src="assets/horoscopes_quad_composite.jpg" alt="4 Horóscopos: Griego, Maya, Chino, Védico" style="width: 100%; height: auto; max-height: 200px; object-fit: cover; display: block;">
-      <div style="position: absolute; bottom: 0; left: 0; right: 0; padding: 6px 14px; background: linear-gradient(to top, rgba(14,9,5,0.92) 0%, transparent 100%); display: flex; justify-content: space-around; font-size: 0.72rem; font-weight: 800; color: #FAF6EE; font-family: 'Cinzel', serif;">
-        <span>♈ ZODÍACO GRIEGO</span>
-        <span>🌞 TZOLKIN MAYA</span>
-        <span>🐉 ZODÍACO CHINO</span>
-        <span>✨ JYOTISH VÉDICO</span>
+    <div style="border-radius: 10px; overflow: hidden; border: 1.5px solid rgba(197,154,40,0.45); margin-bottom: 18px; box-shadow: 0 10px 28px rgba(0,0,0,0.65); background: #0A0D14;">
+      <div style="position: relative;">
+        <img src="assets/horoscopes_quad_composite.jpg" alt="4 Horóscopos: Griego, Maya, Chino, Védico" style="width: 100%; height: 185px; object-fit: cover; object-position: center; display: block; filter: brightness(0.92) contrast(1.08);">
+        <div style="position: absolute; inset: 0; background: linear-gradient(to top, rgba(10,13,20,0.95) 0%, transparent 45%); pointer-events: none;"></div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); background: rgba(11,15,24,0.98); border-top: 1px solid rgba(197,154,40,0.28); text-align: center;">
+        <div style="padding: 8px 6px; font-size: 0.7rem; font-weight: 800; color: #F6D37A; font-family: 'Cinzel', serif; border-right: 1px solid rgba(255,255,255,0.06);">♈ ZODÍACO GRIEGO</div>
+        <div style="padding: 8px 6px; font-size: 0.7rem; font-weight: 800; color: #6EE7B7; font-family: 'Cinzel', serif; border-right: 1px solid rgba(255,255,255,0.06);">🌞 TZOLKIN MAYA</div>
+        <div style="padding: 8px 6px; font-size: 0.7rem; font-weight: 800; color: #FDA4AF; font-family: 'Cinzel', serif; border-right: 1px solid rgba(255,255,255,0.06);">🐉 ZODÍACO CHINO</div>
+        <div style="padding: 8px 6px; font-size: 0.7rem; font-weight: 800; color: #7DD3FC; font-family: 'Cinzel', serif;">✨ JYOTISH VÉDICO</div>
       </div>
     </div>
 
-    <!-- LECTURAS DE LAS 4 TRADICIONES COSMOLÓGICAS PARA DANIEL SANTANDER -->
-    <div class="grid-2" style="gap: 14px; margin-bottom: 16px;">
-      <!-- 1. GRIEGO / TROPICAL -->
-      <div style="background: #FFFDF9; border: 1.5px solid rgba(197,154,40,0.35); border-left: 3.5px solid #E5A93C; border-radius: var(--radius-sm); padding: 14px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-          <strong style="font-family: 'Cinzel', serif; font-size: 0.95rem; color: #0E0E13;">♈ 1. Horóscopo Griego (Sol en Aries)</strong>
-          <span class="badge-tag badge-gold" style="font-size: 0.62rem;">23 Mar 1996</span>
+    <!-- LECTURAS DE LAS 4 TRADICIONES COSMOLÓGICAS -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 14px; margin-bottom: 18px;">
+      ${cosmicCards.map((c, idx) => `
+        <div style="background: linear-gradient(155deg, rgba(20, 25, 38, 0.96) 0%, rgba(11, 14, 22, 0.98) 100%); border: 1px solid rgba(255, 255, 255, 0.1); border-left: 3.5px solid ${c.accent}; border-radius: 10px; padding: 15px 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; box-shadow: 0 6px 20px rgba(0,0,0,0.45);">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px;">
+              <div>
+                <div style="font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.9px; color: ${c.accent}; font-weight: 800;">
+                  ${c.sign}
+                </div>
+                <strong style="font-family: 'Cinzel', serif; font-size: 1rem; color: #FFFFFF; display: block; margin-top: 2px;">
+                  ${c.icon} ${idx + 1}. ${c.title}
+                </strong>
+              </div>
+              <span style="font-size: 0.65rem; font-weight: 800; padding: 3px 8px; border-radius: 4px; background: ${c.badgeBg}; color: ${c.badgeColor}; border: 1px solid ${c.accent}55; white-space: nowrap;">
+                ${c.badge}
+              </span>
+            </div>
+            <div style="font-size: 0.76rem; font-weight: 700; color: #F3D079; margin-bottom: 6px;">
+              ${c.regent}
+            </div>
+            <p style="font-size: 0.81rem; color: #CBD5E1; line-height: 1.5; margin: 0;">
+              ${c.body}
+            </p>
+          </div>
+          <div style="border-top: 1px solid rgba(255,255,255,0.07); padding-top: 8px; font-size: 0.72rem; color: #94A3B8; display: flex; align-items: center; gap: 6px;">
+            <span style="color: ${c.accent}; font-weight: 800;">⚡ Clave:</span>
+            <span style="color: #E2E8F0; font-weight: 600;">${c.clave}</span>
+          </div>
         </div>
-        <p style="font-size: 0.8rem; color: rgba(255,255,255,0.4); line-height: 1.4; margin: 0;">
-          <strong>Regente Marte (Fuego Cardinal):</strong> Impulso de conquista, audacia implacable y coraje ante la incertidumbre. Hoy la energía solar favorece la ejecución directa de la Tesis, el corte de deliberaciones improductivas y la consolidación de tu soberanía material.
-        </p>
-      </div>
-
-      <!-- 2. MAYA / TZOLKIN -->
-      <div style="background: #FFFDF9; border: 1.5px solid rgba(197,154,40,0.35); border-left: 3.5px solid #2B6847; border-radius: var(--radius-sm); padding: 14px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-          <strong style="font-family: 'Cinzel', serif; font-size: 0.95rem; color: #0E0E13;">🌞 2. Tzolkin Maya (Chicchan / Tijax)</strong>
-          <span class="badge-tag badge-emerald" style="font-size: 0.62rem;">Serpiente de Luz</span>
-        </div>
-        <p style="font-size: 0.8rem; color: rgba(255,255,255,0.4); line-height: 1.4; margin: 0;">
-          <strong>Nawal de Sabiduría & Cuchillo de Obsidiana:</strong> Conexión con la fuerza vital telúrica (Kundalini mesoamericano). Capacidad de discernimiento quirúrgico para separar lo sagrado de lo trivial, disolver la dispersión y consagrar el templo corporal a la Madre Tierra.
-        </p>
-      </div>
-
-      <!-- 3. CHINO -->
-      <div style="background: #FFFDF9; border: 1.5px solid rgba(197,154,40,0.35); border-left: 3.5px solid #C62828; border-radius: var(--radius-sm); padding: 14px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-          <strong style="font-family: 'Cinzel', serif; font-size: 0.95rem; color: #0E0E13;">🐉 3. Horóscopo Chino (Rata de Fuego 1996)</strong>
-          <span class="badge-tag badge-pink" style="font-size: 0.62rem;">Elemento Fuego</span>
-        </div>
-        <p style="font-size: 0.8rem; color: rgba(255,255,255,0.4); line-height: 1.4; margin: 0;">
-          <strong>Astucia, Alquimia & Liderazgo Racional:</strong> Agudeza mental suprema para detectar oportunidades financieras, versatilidad estratégica y magnetismo. En conjunción con el Dragón, potencia la capacidad de concretar la tesis y la mudanza a Hannover y Bilbao.
-        </p>
-      </div>
-
-      <!-- 4. VÉDICO / JYOTISH -->
-      <div style="background: #FFFDF9; border: 1.5px solid rgba(197,154,40,0.35); border-left: 3.5px solid #3F51B5; border-radius: var(--radius-sm); padding: 14px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-          <strong style="font-family: 'Cinzel', serif; font-size: 0.95rem; color: #0E0E13;">✨ 4. Jyotish Védico (Mesha Rashi & Mangala)</strong>
-          <span class="badge-tag badge-cyan" style="font-size: 0.62rem;">Kshatriya / Guerrero</span>
-        </div>
-        <p style="font-size: 0.8rem; color: rgba(255,255,255,0.4); line-height: 1.4; margin: 0;">
-          <strong>Dharma del Guerrero Noble:</strong> Purificación mediante Tapas (austeridad voluntaria, abstinencia y Muay Thai). Alineación de los 7 chakras hacia la soberanía de la voluntad, disolviendo toda sombra de adicción barata y cultivando la mirada serena.
-        </p>
-      </div>
+      `).join("")}
     </div>
 
-    <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(197,154,40,0.3); padding-top: 12px; flex-wrap: wrap; gap: 10px;">
-      <button class="btn-jaguar btn-gold-chrome" style="color: #0E0905; font-weight: 800; font-size: 0.78rem;" onclick="closeCelestialHoroscopesModal(); selectMainTab('astral');">
-        🔮 Ver Carta Astral & Revolución Solar Completa
+    <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(197,154,40,0.28); padding-top: 14px; flex-wrap: wrap; gap: 10px;">
+      <button class="btn-jaguar btn-gold-chrome" style="color: #0E0905; font-weight: 900; font-size: 0.8rem; padding: 9px 16px;" onclick="closeCelestialHoroscopesModal(); selectMainTab('astral');">
+        🔮 Ver Carta Astral &amp; Revolución Solar Completa
       </button>
-      <button class="btn-jaguar btn-secondary-dark" onclick="closeCelestialHoroscopesModal()">
+      <button class="btn-jaguar btn-secondary-dark" style="padding: 9px 18px; font-size: 0.8rem; color: #E2E8F0;" onclick="closeCelestialHoroscopesModal()">
         Cerrar Horóscopo
       </button>
     </div>
