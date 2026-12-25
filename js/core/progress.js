@@ -530,7 +530,7 @@
         p.xp = snap.xp;
         p.currentLevel = snap.level.rank;
         p.currentSublevel = snap.level.grade;
-        const virtueDays = (st && st.character && Number(st.character.noPornDays)) ? Number(st.character.noPornDays) : 1;
+        const virtueDays = (st && st.character && typeof st.character.noPornDays === "number") ? st.character.noPornDays : 0;
         p.streak = virtueDays;
         p.completedDays = Array.from({ length: Math.min(21, virtueDays) }, (_, i) => i + 1);
         if (typeof saveAppState === "function") saveAppState();

@@ -782,12 +782,15 @@ const imperivmEngine = {
     }
 
     if (daysTextEl) {
-      daysTextEl.textContent = `DÍA ${days} EN VIRTUD`;
+      daysTextEl.textContent = days === 0 ? `0 DÍAS EN VIRTUD` : `DÍA ${days} EN VIRTUD`;
     }
 
     pennantEl.classList.remove("vexillum-streak-tier-1", "vexillum-streak-tier-2", "vexillum-streak-tier-3", "vexillum-streak-tier-4");
 
-    if (days >= 15) {
+    if (days === 0) {
+      pennantEl.classList.add("vexillum-streak-tier-1");
+      pennantEl.title = `⚠️ Racha en 0 por falta de registro. Haz clic para registrar hoy o renovar si mantuviste la racha.`;
+    } else if (days >= 15) {
       pennantEl.classList.add("vexillum-streak-tier-4");
       pennantEl.title = `🦅 Vexillum Triumphale: ${days} Días en hilo. Corona Cívica y Soberanía Plena.`;
     } else if (days >= 8) {
@@ -826,14 +829,14 @@ const imperivmEngine = {
         ${this.renderTodayFlowRail()}
 
         <!-- ====================================================================
-             3. MISIONES Y PROYECTOS (PRINCIPALES & CONQUISTADAS UNIFICADAS CON ESTRELLA)
-             ==================================================================== -->
-        ${this.renderMisionesRail()}
-
-        <!-- ====================================================================
-             4. CUERPO Y SALUD: DEPORTES, HÁBITOS, BIENESTAR, DATEMASTER
+             3. CUERPO Y SALUD: DEPORTES, HÁBITOS, BIENESTAR, DATEMASTER
              ==================================================================== -->
         ${this.renderCuerpoYSaludRail()}
+
+        <!-- ====================================================================
+             4. MISIONES Y PROYECTOS (PRINCIPALES & CONQUISTADAS UNIFICADAS CON ESTRELLA)
+             ==================================================================== -->
+        ${this.renderMisionesRail()}
 
         <!-- ====================================================================
              4. EXPLORACIÓN PERSONAL: LECTURA, IDIOMAS, ARTES, MÚSICA & MEDITACIÓN
@@ -1200,8 +1203,8 @@ const imperivmEngine = {
         <!-- PANEL ESTRATÉGICO DE MOOD SEMANAL (ESPACIOSO Y ESTRUCTURADO) -->
         <div class="imperivm-mood-strategic-card" style="margin-bottom: 16px; background: ${currentMood === 'testudo' ? 'linear-gradient(135deg, rgba(197,154,40,0.22) 0%, rgba(14,18,29,0.95) 100%)' : (currentMood === 'emergency' ? 'linear-gradient(135deg, rgba(225,29,72,0.15) 0%, rgba(14,18,29,0.92) 100%)' : 'linear-gradient(135deg, rgba(16,185,129,0.15) 0%, rgba(14,18,29,0.92) 100%)')}; border: 1.5px solid ${currentMood === 'testudo' ? '#F3D079' : (currentMood === 'emergency' ? 'rgba(244,63,94,0.45)' : 'rgba(16,185,129,0.45)')}; border-radius: 12px; padding: 18px 22px; box-shadow: 0 6px 24px rgba(0,0,0,0.45);">
           <!-- FILA SUPERIOR: IDENTIDAD DEL MOOD Y ACCIONES -->
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.08);">
-            <div style="display: flex; align-items: center; gap: 14px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; ${imperivmState.todayBlocksOpen ? 'padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.08);' : ''}" id="today-blocks-header">
+            <div style="display: flex; align-items: center; gap: 14px; cursor: pointer; flex: 1; min-width: 240px;" onclick="imperivmEngine.toggleTodayBlocks();" title="Expandir o colapsar el plan táctico de hoy">
               <div style="font-size: 1.8rem; background: rgba(0,0,0,0.4); border-radius: 10px; padding: 8px 12px; border: 1px solid ${currentMood === 'testudo' ? '#F3D079' : (currentMood === 'emergency' ? 'rgba(244,63,94,0.4)' : 'rgba(16,185,129,0.4)')};">
                 ${currentMood === 'testudo' ? '🛡️' : (currentMood === 'emergency' ? '🚨' : '🌿')}
               </div>
@@ -1222,7 +1225,7 @@ const imperivmEngine = {
               </div>
             </div>
 
-            <!-- BOTONES DE CONTROL DE MOOD -->
+            <!-- BOTONES DE CONTROL DE MOOD + FLECHA EXPANDIR/COLAPSAR -->
             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
               <button onclick="imperivmEngine.switchWeeklyMood('${currentMood === 'testudo' ? 'fresh' : 'testudo'}');" style="background: ${currentMood === 'testudo' ? 'linear-gradient(135deg, #F3D079 0%, #C59A28 100%)' : 'rgba(197,154,40,0.16)'}; border: 1px solid #F3D079; color: ${currentMood === 'testudo' ? '#090D16' : '#F6E2A3'}; padding: 8px 14px; border-radius: 6px; font-size: 0.78rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s;">
                 <span>${currentMood === 'testudo' ? '🏺 Testudo Activo (Volver a Fresh)' : '🛡️ Activar Modo Testudo (Día de Quiebre)'}</span>
@@ -1230,11 +1233,14 @@ const imperivmEngine = {
               <button onclick="imperivmEngine.switchWeeklyMood('${currentMood === 'emergency' ? 'fresh' : 'emergency'}');" style="background: rgba(0,0,0,0.35); border: 1px solid var(--imperivm-border-gold); color: var(--imperivm-text-gold); padding: 8px 14px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s;">
                 <span>${currentMood === 'emergency' ? '🌿 Alternar a Mood Fresh' : '🚨 Alternar a Mood Emergency'}</span>
               </button>
+              <button id="btn-toggle-today-blocks" onclick="imperivmEngine.toggleTodayBlocks();" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.22); color: #FFF; padding: 8px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: 800; cursor: pointer; transition: all 0.2s;" title="Expandir o colapsar cronograma de hoy">
+                ${imperivmState.todayBlocksOpen ? '▲' : '▾'}
+              </button>
             </div>
           </div>
 
-          <!-- FILA INFERIOR: TIMELINE DE BLOQUES HORARIOS DE HOY (CLIQUEABLES EN 1 TOQUE PARA +50 XP) -->
-          <div style="margin-top: 14px;">
+          <!-- FILA INFERIOR: TIMELINE DE BLOQUES HORARIOS DE HOY (COLAPSADO POR DEFECTO) -->
+          <div id="today-blocks-collapsible" style="margin-top: 14px; display: ${imperivmState.todayBlocksOpen ? 'block' : 'none'};">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
               <span style="font-size: 0.74rem; font-weight: 700; letter-spacing: 1.2px; color: var(--imperivm-text-gold); text-transform: uppercase;">
                 ⏱️ ${currentMood === 'testudo' ? 'Escudos de Contención en Trinchera Hoy' : `Cronograma Táctico de Hoy (${todayPlan.blocks.length} Bloques • Toca un bloque para marcar +50 XP)`}
@@ -1362,6 +1368,23 @@ const imperivmEngine = {
 
       </div>
     `;
+  },
+
+  toggleTodayBlocks() {
+    imperivmState.todayBlocksOpen = !imperivmState.todayBlocksOpen;
+    const container = document.getElementById('today-blocks-collapsible');
+    const header = document.getElementById('today-blocks-header');
+    const btn = document.getElementById('btn-toggle-today-blocks');
+    if (container) {
+      container.style.display = imperivmState.todayBlocksOpen ? 'block' : 'none';
+    }
+    if (header) {
+      header.style.paddingBottom = imperivmState.todayBlocksOpen ? '14px' : '0';
+      header.style.borderBottom = imperivmState.todayBlocksOpen ? '1px solid rgba(255,255,255,0.08)' : 'none';
+    }
+    if (btn) {
+      btn.textContent = imperivmState.todayBlocksOpen ? '▲' : '▾';
+    }
   },
 
   toggleWeeklyExplorer() {

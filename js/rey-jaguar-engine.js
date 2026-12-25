@@ -738,25 +738,92 @@ function getChallengeStartDate() {
 }
 window.getChallengeStartDate = getChallengeStartDate;
 
-function getVirtueStreakDays() {
+function isVirtueDayRegistered(dateStr) {
+  if (!dateStr) return false;
+  try {
+    const lastCheckin = localStorage.getItem("CJ_VIRTUE_LAST_CHECKIN");
+    if (lastCheckin === dateStr) return true;
+    const st = (typeof reyJaguarState !== "undefined") ? reyJaguarState : (window.reyJaguarState || null);
+    const dayActs = st && st.dailyChallengeActions && st.dailyChallengeActions[dateStr];
+    if (dayActs && (dayActs.pillar_nopor || dayActs.detox || dayActs.isExpedition || dayActs.isConvalescence)) {
+      return true;
+    }
+    if (window.CJProgress && typeof window.CJProgress.isTestudoDay === "function" && window.CJProgress.isTestudoDay(dateStr)) {
+      return true;
+    }
+  } catch (e) {}
+  return false;
+}
+window.isVirtueDayRegistered = isVirtueDayRegistered;
+
+function getVirtueRawDaysSinceStart() {
   const startDate = getChallengeStartDate();
   const today = window.cjToday ? window.cjToday() : new Date().toISOString().slice(0, 10);
-
   if (startDate >= today) return 1;
-
   const [sY, sM, sD] = startDate.split("-").map(Number);
   const [tY, tM, tD] = today.split("-").map(Number);
   const startDt = new Date(sY, sM - 1, sD, 12, 0, 0);
   const todayDt = new Date(tY, tM - 1, tD, 12, 0, 0);
-
   let diff = Math.floor((todayDt.getTime() - startDt.getTime()) / 86400000) + 1;
   return Math.max(1, diff);
 }
+
+function getVirtueStreakDays() {
+  const today = window.cjToday ? window.cjToday() : new Date().toISOString().slice(0, 10);
+  const [tY, tM, tD] = today.split("-").map(Number);
+  const yestDt = new Date(tY, tM - 1, tD - 1, 12, 0, 0);
+  const yesterday = `${yestDt.getFullYear()}-${String(yestDt.getMonth() + 1).padStart(2, "0")}-${String(yestDt.getDate()).padStart(2, "0")}`;
+
+  // Si no se registró ni hoy ni ayer, la racha vuelve a 0 hasta que el usuario registre o la renueve
+  if (!isVirtueDayRegistered(today) && !isVirtueDayRegistered(yesterday)) {
+    return 0;
+  }
+
+  return getVirtueRawDaysSinceStart();
+}
 window.getVirtueStreakDays = getVirtueStreakDays;
+
+function renewVirtueStreak() {
+  const todayStr = window.cjToday ? window.cjToday() : new Date().toISOString().slice(0, 10);
+  localStorage.setItem("CJ_VIRTUE_LAST_CHECKIN", todayStr);
+  if (reyJaguarState) {
+    if (!reyJaguarState.dailyChallengeActions) reyJaguarState.dailyChallengeActions = {};
+    if (!reyJaguarState.dailyChallengeActions[todayStr]) reyJaguarState.dailyChallengeActions[todayStr] = {};
+    reyJaguarState.dailyChallengeActions[todayStr].pillar_nopor = true;
+    reyJaguarState.dailyChallengeActions[todayStr].detox = true;
+  }
+  const days = getVirtueStreakDays();
+  if (reyJaguarState && reyJaguarState.character) {
+    reyJaguarState.character.noPornDays = days;
+    reyJaguarState.character.streakDays = days;
+    saveReyJaguarState();
+  }
+  if (typeof appState !== "undefined" && appState.profiles && appState.profiles[0]) {
+    appState.profiles[0].streak = days;
+    appState.profiles[0].completedDays = Array.from({ length: Math.min(21, days) }, (_, i) => i + 1);
+    if (typeof saveAppState === "function") saveAppState();
+  }
+  if (window.imperivmEngine && typeof window.imperivmEngine.updateVexillumVisuals === "function") {
+    window.imperivmEngine.updateVexillumVisuals();
+  }
+  const challengeHeaderDays = document.getElementById("header-challenge-days-text");
+  if (challengeHeaderDays) {
+    challengeHeaderDays.textContent = `DÍA ${days} EN VIRTUD`;
+  }
+  if (typeof playSoundEffect === "function") playSoundEffect("levelup");
+  if (typeof showNotification === "function") {
+    showNotification(`🔄 Racha renovada con honor: regresas al DÍA ${days} EN VIRTUD.`);
+  }
+  if (typeof renderRPGLandingHub === "function") renderRPGLandingHub();
+  openCaballeroChallengeModal();
+}
+window.renewVirtueStreak = renewVirtueStreak;
 
 function setChallengeStartDate(dateStr) {
   if (!dateStr) return;
+  const todayStr = window.cjToday ? window.cjToday() : new Date().toISOString().slice(0, 10);
   localStorage.setItem("CJ_CHALLENGE_START_DATE", dateStr);
+  localStorage.setItem("CJ_VIRTUE_LAST_CHECKIN", todayStr);
   const days = getVirtueStreakDays();
   if (reyJaguarState && reyJaguarState.character) {
     reyJaguarState.character.noPornDays = days;
@@ -1757,9 +1824,14 @@ function toggleVirtuePillarAction(pillarId) {
   reyJaguarState.dailyChallengeActions[todayStr][pillarId] = true;
 
   if (pillar.isMaster) {
-    // 0 Porno es el Pilar Rey: avanza formalmente el Día de Virtud
-    const curDays = (reyJaguarState.character && reyJaguarState.character.noPornDays) || 1;
-    const nextDay = curDays + 1;
+    // 0 Porno es el Pilar Rey: si estaba en 0 por falta de registro, reinicia desde hoy (Día 1)
+    const wasZero = (typeof getVirtueStreakDays === "function") && (getVirtueStreakDays() === 0);
+    if (wasZero) {
+      localStorage.setItem("CJ_CHALLENGE_START_DATE", todayStr);
+    }
+    localStorage.setItem("CJ_VIRTUE_LAST_CHECKIN", todayStr);
+    reyJaguarState.dailyChallengeActions[todayStr].detox = true;
+    const nextDay = (typeof getVirtueStreakDays === "function") ? getVirtueStreakDays() : 1;
     reconcileAndAdvanceVirtueDay(nextDay);
   } else {
     // Los otros 4 hábitos se registran allí y otorgan su XP correspondiente
@@ -1906,8 +1978,13 @@ function openCaballeroChallengeModal() {
 
       <div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-end;">
         <button class="btn-jaguar btn-gold-chrome" style="color: #0E0905; font-weight: 900; font-size: 0.88rem; padding: 11px 24px; box-shadow: 0 4px 16px rgba(212,175,55,0.4); cursor: pointer;" onclick="logCleanDayFromChallenge()">
-          🕊️ Conquistar Día de Virtud Hoy (+75 XP)
+          ${noPornDays === 0 ? '🕊️ Empezar de 0 (Día 1 Hoy • +75 XP)' : '🕊️ Conquistar Día de Virtud Hoy (+75 XP)'}
         </button>
+        ${noPornDays === 0 ? `
+          <button onclick="renewVirtueStreak()" style="background: rgba(16,185,129,0.18); border: 1.5px solid #10B981; color: #6EE7B7; font-size: 0.78rem; font-weight: 800; padding: 6px 14px; border-radius: 6px; cursor: pointer;" title="Si en verdad mantuviste la racha pero olvidaste registrarla, renuévala aquí">
+            🔄 En verdad sí continué la racha (Renovar a Día ${getVirtueRawDaysSinceStart()})
+          </button>
+        ` : ''}
         <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
           <button onclick="reconcileAndAdvanceVirtueDay(${Math.min(21, noPornDays + 1)})" style="background: rgba(212,175,55,0.15); border: 1px solid rgba(212,175,55,0.45); color: #F5D77F; font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 4px; cursor: pointer;" title="Avanzar manualmente si olvidaste marcar ayer">
             ⚡ Marcar Día ${Math.min(21, noPornDays + 1)} Conquistado
