@@ -1431,7 +1431,6 @@ const imperivmEngine = {
     ];
 
     const bienestarItems = [
-      { id: "terapia", title: "🏛️ Terapia Estoica & Diálogo", img: "assets/banner_construccion_filosofia.jpg", type: "terapia" },
       { id: "ayurveda", title: "🌿 Hábitos Digestivos & Hierbas", img: IMPERIVM_MEDIA.bitacora_ayurveda, type: "bitacora" },
       { id: "masajes", title: "💆 Alivio Muscular & Fascia", img: IMPERIVM_MEDIA.bitacora_masajes, type: "bitacora" },
       { id: "meditacion", title: "🧘 Meditación & Respiración", img: IMPERIVM_MEDIA.bitacora_meditacion, type: "bitacora" },
@@ -1904,8 +1903,7 @@ const imperivmEngine = {
     const currentFilter = (!imperivmState.exploracionFilter || imperivmState.exploracionFilter === 'all') ? 'todos' : imperivmState.exploracionFilter;
 
     const items = [
-      // Intelecto & Filosofía
-      { id: "lectura", cat: "intelecto", badge: "LECTURA", title: "📚 Lectura & Biblioteca", desc: "Obras clásicas, notas al margen y hábito diario de lectura.", img: IMPERIVM_MEDIA.bitacora_lectura },
+      // Intelecto & Idiomas
       { id: "idiomas", cat: "intelecto", badge: "POLÍGLOTA", title: "🌐 Idiomas en Práctica", desc: "Alemán B1, Euskera A1, Portugués e Italiano activo.", img: IMPERIVM_MEDIA.bitacora_idiomas },
 
       // Artes & Música
